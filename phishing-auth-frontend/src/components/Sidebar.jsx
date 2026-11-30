@@ -32,14 +32,19 @@ function Sidebar() {
     };
 
     return (
-        <aside className="flex w-full flex-col border-r border-slate-200 bg-white md:min-h-screen md:w-64 md:shrink-0">
+        <aside className="flex w-full flex-col bg-[#242424] text-white md:min-h-screen md:w-64 md:shrink-0">
 
-            <div className="border-b border-slate-200 px-6 py-5">
-                <Brand />
+            {/* Branding */}
+            <div className="border-b border-white/10 px-6 py-5">
+                <Brand
+                    logoClassName="h-10 w-10 brightness-0 invert opacity-75"
+                    textClassName="text-[#C0C0C0]"
+                />
             </div>
 
-            <nav className="flex-1 px-4 py-6">
-                <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            {/* Navigation */}
+            <nav className="flex-1 px-4 py-7">
+                <p className="mb-5 px-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#888888]">
                     Workspace
                 </p>
 
@@ -47,20 +52,29 @@ function Sidebar() {
                     {navigation.map((item) => (
                         <div
                             key={item.label}
-                            className={`flex items-center justify-between rounded-lg px-3 py-3 ${
+                            className={`flex items-center justify-between rounded-lg px-3 py-3 transition ${
                                 item.active
-                                    ? 'bg-blue-50 font-semibold text-blue-700'
-                                    : 'text-slate-500'
-                            } ${item.comingSoon ? 'cursor-not-allowed opacity-60' : ''}`}
+                                    ? 'bg-white/10 font-semibold text-white'
+                                    : 'text-[#AAAAAA]'
+                            } ${
+                                item.comingSoon
+                                    ? 'cursor-not-allowed opacity-50'
+                                    : ''
+                            }`}
                             title={item.comingSoon ? 'Coming soon' : undefined}
                         >
                             <span className="flex items-center gap-3">
-                                <span className="text-lg">{item.icon}</span>
-                                <span className="text-sm">{item.label}</span>
+                                <span className="flex h-6 w-6 items-center justify-center text-lg">
+                                    {item.icon}
+                                </span>
+
+                                <span className="text-sm">
+                                    {item.label}
+                                </span>
                             </span>
 
                             {item.comingSoon && (
-                                <span className="text-xs text-slate-400">
+                                <span className="text-[10px] font-medium uppercase tracking-wide text-[#888888]">
                                     Soon
                                 </span>
                             )}
@@ -69,19 +83,20 @@ function Sidebar() {
                 </div>
             </nav>
 
-            <div className="border-t border-slate-200 p-4">
-                <div className="mb-4 rounded-lg bg-slate-50 p-3">
-                    <p className="text-sm font-semibold text-slate-800">
+            {/* User Information and Logout */}
+            <div className="border-t border-white/10 p-4">
+                <div className="mb-4 rounded-lg bg-white/5 p-3">
+                    <p className="truncate text-sm font-semibold text-white">
                         {user?.name || 'Participant'}
                     </p>
 
-                    <p className="mt-1 break-all text-xs text-slate-500">
+                    <p className="mt-1 break-all text-xs text-[#999999]">
                         {user?.email || 'No email available'}
                     </p>
                 </div>
 
                 {error && (
-                    <p className="mb-3 text-xs text-red-600">
+                    <p className="mb-3 text-xs text-red-300">
                         {error}
                     </p>
                 )}
@@ -89,7 +104,7 @@ function Sidebar() {
                 <button
                     onClick={handleLogout}
                     disabled={loggingOut}
-                    className="w-full rounded-lg px-3 py-3 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#D0A0A0] transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {loggingOut ? 'Logging out...' : '↪ Log Out'}
                 </button>

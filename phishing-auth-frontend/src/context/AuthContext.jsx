@@ -5,7 +5,7 @@ import {
     register as registerRequest,
     logout as logoutRequest,
     getUser,
-} from '../services/authService';
+} from '../services/authservice'; //Original file name was that. Unfortunately, React cannot accept the modified name.
 
 const AuthContext = createContext(null);
 
