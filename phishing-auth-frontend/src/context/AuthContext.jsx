@@ -30,8 +30,11 @@ export function AuthProvider({ children }) {
 
     const login = async (credentials) => {
         const response = await loginRequest(credentials);
-        setUser(response.data.user);
-        return response;
+        const authenticatedUser = response.data.user;
+
+        setUser(authenticatedUser);
+
+        return authenticatedUser;
     };
 
     const register = async (userData) => {

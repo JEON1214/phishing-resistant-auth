@@ -1,9 +1,55 @@
+
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+    LockKeyhole,
+    ShieldCheck,
+    UserRound,
+    ArrowRight,
+    Info,
+    Plus,
+} from 'lucide-react';
+
 import AdBanner from '../components/ads/AdBanner';
 import { useAuth } from '../context/AuthContext';
 import Sidebar from '../components/Sidebar';
+import passwordEntryService from '../services/passwordEntryService';
 
 function Dashboard() {
     const { user } = useAuth();
+    const [needsVaultifyEntry, setNeedsVaultifyEntry] = useState(false);
+    const [checkingVault, setCheckingVault] = useState(true);
+
+    useEffect(() => {
+        let isMounted = true;
+
+        const checkVaultifyEntry = async () => {
+            try {
+                const entries = await passwordEntryService.getAll();
+
+                const hasVaultifyAccount = entries.some(
+                    (entry) =>
+                        entry.title?.trim().toLowerCase() === 'vaultify account'
+                );
+
+                if (isMounted) {
+                    setNeedsVaultifyEntry(!hasVaultifyAccount);
+                }
+            } catch (error) {
+                console.error('Unable to check vault entries:', error);
+            } finally {
+                if (isMounted) {
+                    setCheckingVault(false);
+                }
+            }
+        };
+
+        checkVaultifyEntry();
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
 
     return (
         <main className="min-h-screen bg-[#F5F5F5] md:flex">
@@ -23,7 +69,7 @@ function Dashboard() {
                         Welcome to your Vaultify workspace.
                     </p>
                 </header>
-            
+
                 <div className="mx-auto max-w-7xl p-6 md:p-10">
 
                     {/* Welcome Section */}
@@ -51,6 +97,48 @@ function Dashboard() {
                         </p>
                     </div>
 
+                    {/* Vaultify Account Onboarding */}
+                    {!checkingVault && needsVaultifyEntry && (
+                        <div className="mt-7 flex flex-col gap-5 rounded-xl border border-[#D6D6D6] bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-start gap-4">
+                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#F0F0F0]">
+                                    <Info size={22} className="text-[#555555]" />
+                                </div>
+
+                                <div>
+                                    <p className="text-sm font-semibold text-[#222222]">
+                                        Get Started With Your Password Vault
+                                    </p>
+
+                                    <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#777777]">
+                                        Before adding other accounts, start by
+                                        saving your Vaultify demo account.
+                                        Create an entry titled{' '}
+                                        <span className="font-semibold text-[#444444]">
+                                            Vaultify Account
+                                        </span>{' '}
+                                        using your fictional demonstration
+                                        credentials.
+                                    </p>
+
+                                    <p className="mt-2 text-xs leading-relaxed text-[#999999]">
+                                        Use fictional credentials only. Never
+                                        save real account passwords.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <Link
+                                to="/vault/create"
+                                state={{ onboarding: true }}
+                                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#171717] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#333333]"
+                            >
+                                <Plus size={17} />
+                                Add Vaultify Account
+                            </Link>
+                        </div>
+                    )}
+
                     {/* Workspace Section */}
                     <div className="mt-10">
                         <h2
@@ -61,56 +149,84 @@ function Dashboard() {
                         </h2>
 
                         <p className="mt-2 text-sm text-[#888888]">
-                            Explore the different areas of Vaultify.
+                            Access your available tools and account settings.
                         </p>
 
                         <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
 
                             {/* Password Vault */}
-                            <article className="rounded-xl border border-[#E5E5E5] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-                                <h3 className="font-semibold text-[#222222]">
+                            <article className="flex flex-col rounded-xl border border-[#E5E5E5] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#F0F0F0]">
+                                    <LockKeyhole size={22} className="text-[#444444]" />
+                                </div>
+
+                                <h3 className="mt-5 font-semibold text-[#222222]">
                                     Password Vault
                                 </h3>
 
-                                <p className="mt-3 text-sm leading-relaxed text-[#777777]">
-                                    A future space for organizing and managing
-                                    password information.
+                                <p className="mt-3 flex-1 text-sm leading-relaxed text-[#777777]">
+                                    Explore and organize your fictional
+                                    demonstration credentials in the Vaultify
+                                    simulation.
                                 </p>
 
-                                <span className="mt-6 inline-block rounded-full bg-[#F0F0F0] px-3 py-1 text-xs font-semibold text-[#777777]">
-                                    Coming Soon
-                                </span>
+                                <Link
+                                    to="/vault"
+                                    className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#333333] transition hover:text-[#777777]"
+                                >
+                                    Open Password Vault
+                                    <ArrowRight size={16} />
+                                </Link>
                             </article>
 
                             {/* Security Awareness */}
-                            <article className="rounded-xl border border-[#E5E5E5] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-                                <h3 className="font-semibold text-[#222222]">
+                            <article className="flex flex-col rounded-xl border border-[#E5E5E5] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#F0F0F0]">
+                                    <ShieldCheck size={22} className="text-[#444444]" />
+                                </div>
+
+                                <h3 className="mt-5 font-semibold text-[#222222]">
                                     Security Awareness
                                 </h3>
 
-                                <p className="mt-3 text-sm leading-relaxed text-[#777777]">
+                                <p className="mt-3 flex-1 text-sm leading-relaxed text-[#777777]">
                                     Learn about phishing, suspicious links,
                                     and safer online practices.
                                 </p>
 
-                                <span className="mt-6 inline-block rounded-full bg-[#F0F0F0] px-3 py-1 text-xs font-semibold text-[#777777]">
-                                    Coming Soon
-                                </span>
+                                <a
+                                    href="https://www.cisa.gov/secure-our-world/recognize-and-report-phishing"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="mt-6 inline-flex w-fit items-center gap-2 rounded-lg bg-[#171717] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#3A3A3A]"
+                                >
+                                    Explore Security Tips
+                                    <span aria-hidden="true">↗</span>
+                                </a>
                             </article>
 
                             {/* Account Profile */}
-                            <article className="rounded-xl border border-[#E5E5E5] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-                                <h3 className="font-semibold text-[#222222]">
+                            <article className="flex flex-col rounded-xl border border-[#E5E5E5] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#F0F0F0]">
+                                    <UserRound size={22} className="text-[#444444]" />
+                                </div>
+
+                                <h3 className="mt-5 font-semibold text-[#222222]">
                                     Account Profile
                                 </h3>
 
-                                <p className="mt-3 text-sm leading-relaxed text-[#777777]">
-                                    Review your participant account information.
+                                <p className="mt-3 flex-1 text-sm leading-relaxed text-[#777777]">
+                                    View your account information and update
+                                    your participant profile details.
                                 </p>
 
-                                <span className="mt-6 inline-block rounded-full bg-[#F0F0F0] px-3 py-1 text-xs font-semibold text-[#777777]">
-                                    Coming Soon
-                                </span>
+                                <Link
+                                    to="/profile"
+                                    className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#333333] transition hover:text-[#777777]"
+                                >
+                                    Manage Profile
+                                    <ArrowRight size={16} />
+                                </Link>
                             </article>
 
                         </div>

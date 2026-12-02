@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -35,8 +34,13 @@ function Login() {
         setLoading(true);
 
         try {
-            await login(formData);
-            navigate('/dashboard', { replace: true });
+            const authenticatedUser = await login(formData);
+
+            if (authenticatedUser?.role === 'admin') {
+                navigate('/admin/dashboard', { replace: true });
+            } else {
+                navigate('/dashboard', { replace: true });
+            }
         } catch (error) {
             if (error.response?.status === 422) {
                 setError(
@@ -57,7 +61,7 @@ function Login() {
 
                 {/* Left Branding Panel */}
                 <section className="hidden w-1/2 flex-col justify-between bg-[#171717] p-12 text-white md:flex">
-                    <Brand 
+                    <Brand
                         logoClassName="h-11 w-11 brightness-0 invert opacity-75"
                         textClassName="text-[#C0C0C0]"
                     />
@@ -72,8 +76,7 @@ function Login() {
 
                         <p className="mt-5 text-base leading-7 text-[#BDBDBD]">
                             Your digital security journey continues here.
-                            Sign in to access your Vaultify participant
-                            dashboard.
+                            Sign in to access your Vaultify dashboard.
                         </p>
                     </div>
 

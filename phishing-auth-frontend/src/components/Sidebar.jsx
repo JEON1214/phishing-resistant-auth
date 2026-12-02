@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Brand from './Brand';
 
@@ -12,10 +12,14 @@ function Sidebar() {
     const [error, setError] = useState('');
 
     const navigation = [
-        { label: 'Overview', icon: '⌂', path: '/dashboard', active: true },
-        { label: 'Password Vault', icon: '▣', comingSoon: true },
-        { label: 'Security Awareness', icon: '◈', comingSoon: true },
-        { label: 'Profile', icon: '○', comingSoon: true },
+        { label: 'Overview', icon: '⌂', path: '/dashboard' },
+        { label: 'Password Vault', icon: '▣', path: '/vault' },
+        {
+            label: 'Security Awareness',
+            icon: '◈',
+            external: 'https://www.cisa.gov/secure-our-world/recognize-and-report-phishing',
+        },
+        { label: 'Profile', icon: '○', path: '/profile' },
     ];
 
     const handleLogout = async () => {
@@ -32,7 +36,7 @@ function Sidebar() {
     };
 
     return (
-        <aside className="flex w-full flex-col bg-[#242424] text-white md:min-h-screen md:w-64 md:shrink-0">
+        <aside className="flex w-full flex-col bg-[#242424] text-white md:sticky md:top-0 md:h-screen md:min-h-0 md:w-64 md:shrink-0 md:overflow-y-auto">
 
             {/* Branding */}
             <div className="border-b border-white/10 px-6 py-5">
@@ -49,21 +53,42 @@ function Sidebar() {
                 </p>
 
                 <div className="space-y-2">
-                    {navigation.map((item) => (
-                        <div
-                            key={item.label}
-                            className={`flex items-center justify-between rounded-lg px-3 py-3 transition ${
-                                item.active
-                                    ? 'bg-white/10 font-semibold text-white'
-                                    : 'text-[#AAAAAA]'
-                            } ${
-                                item.comingSoon
-                                    ? 'cursor-not-allowed opacity-50'
-                                    : ''
-                            }`}
-                            title={item.comingSoon ? 'Coming soon' : undefined}
-                        >
-                            <span className="flex items-center gap-3">
+                    {navigation.map((item) =>
+                        item.external ? (
+                            <a
+                                key={item.label}
+                                href={item.external}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center justify-between rounded-lg px-3 py-3 text-[#AAAAAA] transition hover:bg-white/5 hover:text-white"
+                                title="Opens an external phishing awareness guide"
+                            >
+                                <span className="flex items-center gap-3">
+                                    <span className="flex h-6 w-6 items-center justify-center text-lg">
+                                        {item.icon}
+                                    </span>
+
+                                    <span className="text-sm">
+                                        {item.label}
+                                    </span>
+                                </span>
+
+                                <span className="text-xs text-[#888888]" aria-hidden="true">
+                                    ↗
+                                </span>
+                            </a>
+                        ) : (
+                            <NavLink
+                                key={item.label}
+                                to={item.path}
+                                className={({ isActive }) =>
+                                    `flex items-center gap-3 rounded-lg px-3 py-3 transition ${
+                                        isActive
+                                            ? 'bg-white/10 font-semibold text-white'
+                                            : 'text-[#AAAAAA] hover:bg-white/5 hover:text-white'
+                                    }`
+                                }
+                            >
                                 <span className="flex h-6 w-6 items-center justify-center text-lg">
                                     {item.icon}
                                 </span>
@@ -71,15 +96,9 @@ function Sidebar() {
                                 <span className="text-sm">
                                     {item.label}
                                 </span>
-                            </span>
-
-                            {item.comingSoon && (
-                                <span className="text-[10px] font-medium uppercase tracking-wide text-[#888888]">
-                                    Soon
-                                </span>
-                            )}
-                        </div>
-                    ))}
+                            </NavLink>
+                        )
+                    )}
                 </div>
             </nav>
 

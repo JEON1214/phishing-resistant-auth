@@ -1,11 +1,15 @@
-import AdBanner from '../components/ads/AdBanner';
-import AdPopup from '../components/ads/AdPopup';
+
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+
 import Brand from '../components/Brand';
+import AdBanner from '../components/ads/AdBanner';
+import AdPopup from '../components/ads/AdPopup';
 
 function Landing() {
     const { isAuthenticated } = useAuth();
+    const [showChristmasMessage, setShowChristmasMessage] = useState(false);
 
     const features = [
         {
@@ -33,7 +37,7 @@ function Landing() {
 
             {/* Navigation */}
             <header className="sticky top-0 z-50 border-b border-[#E5E5E5] bg-white/95 backdrop-blur-md">
-                <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+                <nav className="mx-auto flex w-full max-w-[1600px] items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
                     <Link to="/" aria-label="Vaultify homepage">
                         <Brand />
                     </Link>
@@ -68,7 +72,7 @@ function Landing() {
             </header>
 
             {/* Hero Section */}
-            <section className="mx-auto grid max-w-7xl items-center gap-14 px-6 py-20 md:grid-cols-2 md:py-28">
+            <section className="mx-auto grid w-full max-w-[1600px] items-center gap-14 px-5 py-20 sm:px-8 md:grid-cols-2 md:py-28 lg:px-12">
 
                 <div>
                     <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#777777]">
@@ -125,7 +129,6 @@ function Landing() {
 
                     <div className="relative z-10 text-center">
                         <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-3xl border border-white/20 bg-white/10 shadow-lg backdrop-blur-sm">
-
                             <svg
                                 viewBox="0 0 48 48"
                                 className="h-16 w-16"
@@ -161,16 +164,18 @@ function Landing() {
                     </div>
                 </div>
             </section>
+
             {/* Advertisement Banner */}
-            <section className="mx-auto max-w-7xl px-6 py-8">
+            <section className="mx-auto w-full max-w-[1600px] px-5 py-8 sm:px-8 lg:px-12">
                 <AdBanner />
             </section>
+
             {/* Features Section */}
             <section
                 id="features"
                 className="border-y border-[#E5E5E5] bg-white"
             >
-                <div className="mx-auto max-w-7xl px-6 py-24">
+                <div className="mx-auto w-full max-w-[1600px] px-5 py-24 sm:px-8 lg:px-12">
 
                     <div className="mx-auto mb-14 max-w-2xl text-center">
                         <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#777777]">
@@ -218,7 +223,7 @@ function Landing() {
             </section>
 
             {/* Call to Action */}
-            <section className="mx-auto max-w-7xl px-6 py-24">
+            <section className="mx-auto w-full max-w-[1600px] px-5 py-24 sm:px-8 lg:px-12">
                 <div className="relative overflow-hidden rounded-3xl bg-[#171717] px-8 py-16 text-center text-white sm:px-14">
 
                     <div className="absolute -right-20 -top-32 h-72 w-72 rounded-full border border-white/10" />
@@ -253,15 +258,85 @@ function Landing() {
 
             {/* Footer */}
             <footer className="border-t border-[#E5E5E5] bg-white">
-                <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-9 text-sm text-[#777777] sm:flex-row sm:items-center sm:justify-between">
+                <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 px-5 py-9 text-sm text-[#777777] sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
                     <Brand compact />
 
                     <p>
                         © {new Date().getFullYear()} Vaultify. All rights reserved.
                     </p>
+
+                    <button
+                        type="button"
+                        onClick={() => setShowChristmasMessage(true)}
+                        className="inline-flex items-center gap-2 self-start rounded-lg border border-[#E5E5E5] px-4 py-2 text-xs font-semibold text-[#666666] transition hover:border-[#999999] hover:bg-[#F5F5F5] hover:text-[#171717] sm:self-auto"
+                    >
+                        <span aria-hidden="true">🎁</span>
+                        A little Christmas surprise
+                    </button>
                 </div>
             </footer>
-            {/* Advertisement Popup */}
+
+            {/* Christmas Easter Egg Modal */}
+            {showChristmasMessage && (
+                <div
+                    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-5 backdrop-blur-sm"
+                    onClick={() => setShowChristmasMessage(false)}
+                >
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="christmas-title"
+                        className="relative w-full max-w-md rounded-2xl border border-[#E5E5E5] bg-white p-8 text-center shadow-2xl"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setShowChristmasMessage(false)}
+                            aria-label="Close Christmas message"
+                            className="absolute right-4 top-4 rounded-full px-3 py-1 text-lg text-[#888888] transition hover:bg-[#EEEEEE] hover:text-[#171717]"
+                        >
+                            ×
+                        </button>
+
+                        <div className="text-5xl" aria-hidden="true">
+                            🎄
+                        </div>
+
+                        <p className="mt-5 text-xs font-bold uppercase tracking-[0.25em] text-[#888888]">
+                            A little holiday surprise
+                        </p>
+
+                        <h2
+                            id="christmas-title"
+                            className="mt-4 text-2xl text-[#171717]"
+                            style={{ fontFamily: 'Audiowide, sans-serif' }}
+                        >
+                            Merry Christmas!
+                        </h2>
+
+                        <p className="mt-4 text-sm leading-7 text-[#666666]">
+                            May your holidays be filled with joy, warmth,
+                            and meaningful moments. As you celebrate,
+                            remember to keep your digital world safe
+                            and secure.
+                        </p>
+
+                        <p className="mt-5 text-sm font-semibold text-[#333333]">
+                            Warm wishes from Vaultify. ✨
+                        </p>
+
+                        <button
+                            type="button"
+                            onClick={() => setShowChristmasMessage(false)}
+                            className="mt-7 rounded-lg bg-[#171717] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#404040]"
+                        >
+                            Thank you!
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* Existing Advertisement Popup */}
             <AdPopup />
         </main>
     );

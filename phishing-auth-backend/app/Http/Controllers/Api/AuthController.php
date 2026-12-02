@@ -23,6 +23,8 @@ class AuthController extends Controller
         ]);
 
         $user = User::create($validated);
+        // Automatically create an empty profile for the new user.
+        $user->profile()->create([]);
 
         return response()->json([
             'message' => 'Registration successful.',
